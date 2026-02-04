@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="signalr.js"></script>
+    <script src="jquery.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script>
+        $(document).ready(() => {
+    const con = new signalR.HubConnectionBuilder()
+        .withUrl("http://localhost:1234/hub01") 
+        .build();
+
+    // Bağlantıyı başlat ve durumunu takip et
+    async function start() {
+        try {
+            await con.start();
+            console.log("SignalR Bağlantısı Başarılı!");
+        } catch (err) {
+            console.log("Bağlantı hatası: ", err);
+        }
+    }
+
+    start();
+
+   $("#sendbutton").click(() => {
+    let message = $("#messagebox").val();
+
+    con.invoke("SendMessage", message) 
+        .then(() => console.log("Mesaj başarıyla ulaştı!"))
+        .catch(err => {
+            console.error("Metod çağrılamadı: ", err);
+        });
+});
+        // Gelen mesajları yakalamak için
+    con.on("ReceiveMessage", (message) => {
+        console.log("Sunucudan gelen veri: " + message);
+        $("body").append(`<div>Yeni Mesaj: ${message}</div>`);
+});
+});
+    </script>
+</head>
+<body>
+    <input type="text" id="messagebox">
+    <button id="sendbutton">Gonder</button>
+    
+</body>
+</html>
